@@ -3,14 +3,18 @@ import tailwind from '@astrojs/tailwind';
 import mdx from '@astrojs/mdx';
 import remarkCallouts from './src/plugins/remark-callouts.mjs';
 
+import cloudflare from "@astrojs/cloudflare";
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://professor.pages.dev',
-  output: 'static',
+  output: "hybrid",
+
   integrations: [
     tailwind({ applyBaseStyles: false }),
     mdx(),
   ],
+
   markdown: {
     remarkPlugins: [remarkCallouts],
     shikiConfig: {
@@ -21,4 +25,6 @@ export default defineConfig({
       wrap: true,
     },
   },
+
+  adapter: cloudflare()
 });
