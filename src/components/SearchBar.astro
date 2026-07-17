@@ -1,0 +1,123 @@
+---
+---
+
+<div class="relative" id="search-root">
+  <button
+    id="search-trigger"
+    class="flex items-center gap-2 w-40 sm:w-56 rounded-md border border-base-border bg-base-surface px-3 py-1.5 text-left text-ink-muted hover:border-accent-green/30 transition-colors"
+    aria-label="Search articles"
+  >
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="shrink-0">
+      <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+      <path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span class="font-mono text-xs">Search...</span>
+    <kbd class="ml-auto hidden sm:inline font-mono text-[10px] text-ink-muted border border-base-border rounded px-1">/</kbd>
+  </button>
+
+  <div
+    id="search-panel"
+    class="hidden fixed inset-0 z-[60] bg-base-bg/70 backdrop-blur-sm p-4 sm:p-[10vh]"
+  >
+    <div class="mx-auto max-w-xl card shadow-glow overflow-hidden">
+      <div class="flex items-center gap-2 border-b border-base-border px-4 py-3">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="text-accent-green shrink-0">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+          <path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search articles, tags, topics..."
+          class="flex-1 bg-transparent outline-none text-sm text-ink-primary placeholder:text-ink-muted font-body"
+          autocomplete="off"
+        />
+        <kbd id="search-close" class="font-mono text-[10px] text-ink-muted border border-base-border rounded px-1.5 py-0.5 cursor-pointer">ESC</kbd>
+      </div>
+      <ul id="search-results" class="max-h-[50vh] overflow-y-auto py-2"></ul>
+      <p id="search-empty" class="hidden px-4 py-6 text-center text-sm text-ink-muted font-mono">No matches found.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Item = { title: string; description: string; url: string; category: string; tags: string[] };
+
+  let index: Item[] | null = null;
+
+  const root = document.getElementById('search-root')!;
+  const trigger = document.getElementById('search-trigger')!;
+  const panel = document.getElementById('search-panel')!;
+  const input = document.getElementById('search-input') as HTMLInputElement;
+  const results = document.getElementById('search-results')!;
+  const empty = document.getElementById('search-empty')!;
+  const closeBtn = document.getElementById('search-close')!;
+
+  async function ensureIndex() {
+    if (!index) {
+      const res = await fetch('/search-index.json');
+      index = await res.json();
+    }
+    return index;
+  }
+
+  function open() {
+    panel.classList.remove('hidden');
+    input.value = '';
+    results.innerHTML = '';
+    empty.classList.add('hidden');
+    setTimeout(() => input.focus(), 10);
+    document.body.style.overflow = 'hidden';
+  }
+
+  function close() {
+    panel.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  function render(items: Item[]) {
+    results.innerHTML = '';
+    empty.classList.toggle('hidden', items.length > 0);
+    for (const item of items.slice(0, 8)) {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <a href="${item.url}" class="block px-4 py-2.5 hover:bg-base-elevated transition-colors">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm text-ink-primary font-medium">${item.title}</span>
+            <span class="pill shrink-0">${item.category}</span>
+          </div>
+          <p class="text-xs text-ink-muted mt-0.5 line-clamp-1">${item.description}</p>
+        </a>
+      `;
+      results.appendChild(li);
+    }
+  }
+
+  trigger.addEventListener('click', async () => {
+    await ensureIndex();
+    open();
+  });
+
+  closeBtn.addEventListener('click', close);
+  panel.addEventListener('click', (e) => { if (e.target === panel) close(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
+      e.preventDefault();
+      ensureIndex().then(open);
+    }
+    if (e.key === 'Escape') close();
+  });
+
+  input?.addEventListener('input', async () => {
+    const data = await ensureIndex();
+    const q = input.value.trim().toLowerCase();
+    if (!q) { render([]); return; }
+    const matches = (data || []).filter((item) =>
+      item.title.toLowerCase().includes(q) ||
+      item.description.toLowerCase().includes(q) ||
+      item.tags.some((t) => t.toLowerCase().includes(q))
+    );
+    render(matches);
+  });
+</script>

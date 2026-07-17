@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="About" description="About this research notebook.">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-16">
+    <p class="eyebrow mb-3">whoami</p>
+    <h1 class="font-display text-3xl font-bold text-ink-primary mb-6">About this notebook</h1>
+    <div class="prose prose-invert prose-sm sm:prose-base max-w-none">
+      <p>
+        This site is a personal knowledge base for offensive security research — a place to write
+        down what I study day to day, mainly around Active Directory, cloud and Kubernetes security,
+        and red team tradecraft while working toward CRTO and beyond.
+      </p>
+      <p>
+        Writing an article forces the material to actually stick, so a new post goes up roughly
+        every three days as topics get studied and tested in lab environments.
+      </p>
+      <p>
+        Everything here is written for defensive understanding and ethical, authorized testing —
+        detection and mitigation notes sit alongside attack mechanics wherever relevant. No exploit
+        payloads or offensive tooling are hosted on this site.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

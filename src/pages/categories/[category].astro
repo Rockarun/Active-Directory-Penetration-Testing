@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { categoryMeta } from '../../utils/content';
+
+export async function getStaticPaths() {
+  return Object.keys(categoryMeta).map((category) => ({ params: { category } }));
+}
+
+const { category } = Astro.params;
+const meta = categoryMeta[category as string];
+const all = await getCollection('articles', ({ data }) => !data.draft && data.category === category);
+const sorted = [...all].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title={meta?.label ?? category} description={meta?.description}>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+    <p class="eyebrow mb-2">Category</p>
+    <h1 class="font-display text-3xl font-bold text-ink-primary mb-2">{meta?.label ?? category}</h1>
+    <p class="text-ink-secondary mb-8 max-w-2xl">{meta?.description}</p>
+
+    {sorted.length > 0 ? (
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {sorted.map((entry) => <ArticleCard entry={entry} />)}
+      </div>
+    ) : (
+      <div class="card p-10 text-center text-ink-muted font-mono text-sm">
+        Nothing published in this category yet.
+      </div>
+    )}
+  </div>
+</BaseLayout>

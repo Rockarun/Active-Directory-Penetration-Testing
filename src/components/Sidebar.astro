@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import { categoryMeta } from '../utils/content';
+
+const { currentSlug } = Astro.props;
+const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+
+const grouped: Record<string, typeof allArticles> = {};
+for (const entry of allArticles) {
+  grouped[entry.data.category] = grouped[entry.data.category] || [];
+  grouped[entry.data.category].push(entry);
+}
+for (const key of Object.keys(grouped)) {
+  grouped[key].sort((a, b) => a.data.title.localeCompare(b.data.title));
+}
+---
+
+<nav class="text-sm" aria-label="Documentation sections">
+  {Object.entries(grouped).map(([category, entries]) => (
+    <div class="mb-6">
+      <p class="font-mono text-[11px] uppercase tracking-wider text-ink-muted mb-2 px-2">
+        {categoryMeta[category]?.label ?? category}
+      </p>
+      <ul class="space-y-0.5">
+        {entries.map((entry) => (
+          <li>
+            <a
+              href={`/articles/${entry.slug}`}
+              class:list={[
+                'block px-2.5 py-1.5 rounded-md leading-snug transition-colors border-l-2',
+                currentSlug === entry.slug
+                  ? 'border-accent-green text-accent-green bg-accent-green/5'
+                  : 'border-transparent text-ink-secondary hover:text-ink-primary hover:bg-base-elevated',
+              ]}
+            >
+              {entry.data.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</nav>

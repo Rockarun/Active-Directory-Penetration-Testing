@@ -1,0 +1,39 @@
+---
+import { categoryMeta, difficultyMeta, readingTime } from '../utils/content';
+
+const { entry, compact = false } = Astro.props;
+const { title, description, date, category, tags, difficulty } = entry.data;
+const mins = readingTime(entry.body);
+const meta = categoryMeta[category];
+const diff = difficultyMeta[difficulty];
+
+const formatted = new Date(date).toLocaleDateString('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+---
+
+<a href={`/articles/${entry.slug}`} class:list={['group block card card-hover overflow-hidden', compact ? 'p-4' : 'p-5']}>
+  <div class:list={['h-1 -mx-5 -mt-5 mb-4 bg-gradient-to-r', meta?.accent, compact && 'hidden']}></div>
+  <div class="flex items-center gap-2 mb-2.5">
+    <span class="pill">{meta?.label ?? category}</span>
+    <span class:list={['pill', diff?.color]}>{diff?.label}</span>
+  </div>
+  <h3 class:list={['font-display font-semibold text-ink-primary group-hover:text-accent-green transition-colors', compact ? 'text-base' : 'text-lg']}>
+    {title}
+  </h3>
+  <p class="text-sm text-ink-secondary mt-2 line-clamp-2 leading-relaxed">{description}</p>
+  <div class="flex items-center gap-3 mt-4 text-xs text-ink-muted font-mono">
+    <span>{formatted}</span>
+    <span class="w-1 h-1 rounded-full bg-base-border"></span>
+    <span>{mins} min read</span>
+  </div>
+  {tags?.length > 0 && (
+    <div class="flex flex-wrap gap-1.5 mt-3">
+      {tags.slice(0, 3).map((tag: string) => (
+        <span class="text-[11px] font-mono text-ink-muted">#{tag}</span>
+      ))}
+    </div>
+  )}
+</a>

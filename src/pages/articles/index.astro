@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { categoryMeta } from '../../utils/content';
+
+const all = await getCollection('articles', ({ data }) => !data.draft);
+const sorted = [...all].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title="Articles" description="All published research notes and write-ups.">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+    <p class="eyebrow mb-2">Full archive</p>
+    <h1 class="font-display text-3xl font-bold text-ink-primary mb-2">All articles</h1>
+    <p class="text-ink-secondary mb-8">{sorted.length} notes, filterable by category.</p>
+
+    <div id="filter-bar" class="flex flex-wrap gap-2 mb-8">
+      <button data-filter="all" class="filter-btn pill !text-accent-green !border-accent-green/40">All</button>
+      {Object.entries(categoryMeta).map(([slug, meta]) => (
+        <button data-filter={slug} class="filter-btn pill hover:text-accent-green hover:border-accent-green/40 transition-colors">{meta.label}</button>
+      ))}
+    </div>
+
+    <div id="article-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {sorted.map((entry) => (
+        <div data-category={entry.data.category}>
+          <ArticleCard entry={entry} />
+        </div>
+      ))}
+    </div>
+
+    {sorted.length === 0 && (
+      <div class="card p-10 text-center text-ink-muted font-mono text-sm">
+        No articles yet — check back after the next study session.
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+  const items = document.querySelectorAll<HTMLElement>('#article-grid > div');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      buttons.forEach((b) => b.classList.remove('!text-accent-green', '!border-accent-green/40'));
+      btn.classList.add('!text-accent-green', '!border-accent-green/40');
+      const filter = btn.dataset.filter;
+      items.forEach((item) => {
+        const show = filter === 'all' || item.dataset.category === filter;
+        item.style.display = show ? '' : 'none';
+      });
+    });
+  });
+</script>

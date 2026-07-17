@@ -1,0 +1,46 @@
+---
+---
+
+<div
+  id="net-status"
+  class="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full border border-base-border bg-base-surface/90 backdrop-blur-md px-3 py-1.5 shadow-glow font-mono text-[11px] text-ink-secondary select-none"
+  aria-live="polite"
+>
+  <span class="relative flex h-2 w-2 shrink-0">
+    <span id="net-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-green opacity-60"></span>
+    <span id="net-dot" class="relative inline-flex rounded-full h-2 w-2 bg-accent-green"></span>
+  </span>
+
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" class="text-accent-blue shrink-0">
+    <path d="M2 8.5a15 15 0 0 1 20 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+    <path d="M5.5 12a10 10 0 0 1 13 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+    <path d="M9 15.5a5 5 0 0 1 6 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="12" cy="19" r="1.4" fill="currentColor"/>
+  </svg>
+
+  <span class="uppercase tracking-wide text-ink-muted">IP</span>
+  <span id="net-ip" class="text-ink-primary">resolving…</span>
+</div>
+
+<script>
+  const dot = document.getElementById('net-dot');
+  const ping = document.getElementById('net-ping');
+  const ipEl = document.getElementById('net-ip');
+
+  async function loadIp() {
+    try {
+      const res = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('lookup failed');
+      const data = await res.json();
+      if (ipEl) ipEl.textContent = data.ip;
+    } catch {
+      if (ipEl) ipEl.textContent = 'unavailable';
+      dot?.classList.remove('bg-accent-green');
+      dot?.classList.add('bg-signal-warn');
+      ping?.classList.remove('bg-accent-green');
+      ping?.classList.add('bg-signal-warn');
+    }
+  }
+
+  loadIp();
+</script>
